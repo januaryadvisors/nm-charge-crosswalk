@@ -10,8 +10,9 @@ Prepared by January Advisors.
 
 | File | What it is |
 |---|---|
-| `crosswalk.csv` | One row per charge description: category, domestic-violence flag, normalized description, charge count, share of all charges, and how the category was assigned |
+| `crosswalk.csv` | One row per charge description: category, domestic-violence flag, normalized description, charge count, share of all charges |
 | `crosswalk_by_category.csv` | One row per category: charge count, share, number of descriptions, cumulative share |
+| `prepare_data.py` | Builds the two CSVs from the pew-new-mexico exports, keeping only the lookup columns |
 | `index.html` | The lookup page. Self-contained; it loads `crosswalk.csv` from the same folder |
 
 ## Updating
@@ -19,8 +20,10 @@ Prepared by January Advisors.
 The CSVs are generated in the (private) `pew-new-mexico` project, not here. To refresh:
 
 1. In `pew-new-mexico`, re-run `rscripts/export_charge_crosswalk.R`.
-2. Copy `output/charge_crosswalk_by_description.csv` here as `crosswalk.csv`, and
-   `output/charge_crosswalk_by_category.csv` as `crosswalk_by_category.csv`.
+2. From this folder, run `python3 prepare_data.py ../pew-new-mexico/output`. It writes
+   `crosswalk.csv` and `crosswalk_by_category.csv` with only the lookup columns
+   (charges, categories, counts). Don't copy the exports in directly: they carry
+   internal columns, such as `assigned_by`, that aren't meant for the public files.
 3. Update the dates in the footer of `index.html` ("Source" paragraph).
 4. Commit and push. GitHub Pages redeploys within a minute or two.
 

@@ -70,7 +70,6 @@ tbody tr:hover td{background:var(--panel2)}
 .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .d{font-weight:500}.norm{display:block;color:var(--mute);font-size:12.5px;font-weight:400;margin-top:2px;overflow-wrap:anywhere}
 .dv{display:inline-block;font-size:12px;font-weight:600;color:var(--acc);border:1px solid var(--acc);padding:0 5px;margin-left:6px;vertical-align:1px}
-.src{font-size:13px;color:var(--ink2);white-space:nowrap}.src::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;background:var(--c)}
 .catlink{all:unset;cursor:pointer;color:var(--ink2);text-decoration:underline;text-decoration-color:var(--rule2);text-underline-offset:3px}
 .catlink:hover{color:var(--acc)}
 .more{padding:14px 20px;text-align:center}
@@ -121,8 +120,6 @@ footer{color:var(--ink2);font-size:14px}footer .wrap{padding-block:0 40px}footer
 
 <script>
 {
-const SRC=[["Reviewed by analyst","light-dark(#141210,#ece8e2)"],["Matched to a reviewed description","light-dark(#8a837b,#8f877d)"],["Keyword rule","light-dark(#cfc9c1,#4a443d)"],["Category rule","light-dark(#c8371e,#ec6a4f)"]];
-const srcColor=Object.fromEntries(SRC);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>n.toLocaleString("en-US");
@@ -144,12 +141,12 @@ function parseCSV(t){
 function load(){
  fetch("crosswalk.csv").then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>{
   const [h,...b]=parseCSV(t);const ix=k=>h.indexOf(k);
-  const iD=ix("charge_description"),iC=ix("charge_category"),iV=ix("domestic_violence_flag"),iN=ix("normalized_description"),iK=ix("n_charges"),iA=ix("assigned_by");
-  rows=b.map(r=>({d:r[iD],c:r[iC]&&r[iC]!=="NA"?r[iC]:"(No category)",v:r[iV]==="Y",z:r[iN],n:+r[iK],a:r[iA]}));
+  const iD=ix("charge_description"),iC=ix("charge_category"),iV=ix("domestic_violence_flag"),iN=ix("normalized_description"),iK=ix("n_charges");
+  rows=b.map(r=>({d:r[iD],c:r[iC]&&r[iC]!=="NA"?r[iC]:"(No category)",v:r[iV]==="Y",z:r[iN],n:+r[iK]}));
   rows.forEach(r=>r.s=(r.d+" "+r.z).toLowerCase());
   total=rows.reduce((s,r)=>s+r.n,0);
   const m=new Map();
-  for(const r of rows){let o=m.get(r.c);if(!o)m.set(r.c,o={name:r.c,n:0,k:0,by:{}});o.n+=r.n;o.k++;o.by[r.a]=(o.by[r.a]||0)+r.n}
+  for(const r of rows){let o=m.get(r.c);if(!o)m.set(r.c,o={name:r.c,n:0,k:0});o.n+=r.n;o.k++}
   cats=[...m.values()].sort((a,b)=>b.n-a.n);
   const dd=$("stats").querySelectorAll("dd");dd[0].textContent=fmt(total);dd[1].textContent=cats.length;dd[2].textContent=fmt(rows.length);
   $("cs").innerHTML=`<option value="">All categories</option>`+cats.map(c=>`<option value="${esc(c.name)}">${esc(c.name)} (${fmt(c.n)})</option>`).join("");
