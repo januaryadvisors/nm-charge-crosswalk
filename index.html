@@ -51,7 +51,7 @@ label.l{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
 .mix i{display:block;height:100%}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink2);margin:0;padding:0;list-style:none}
 .key li::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--c);vertical-align:-1px}
-.tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;padding:14px 20px;border-bottom:1px solid var(--rule);align-items:end}
+.tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;padding:14px 20px;border-bottom:1px solid var(--rule);align-items:end}
 @media(max-width:760px){.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools .q{grid-column:1/-1}}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;cursor:pointer;white-space:nowrap}
 .chk input{width:18px;min-height:0;height:18px;accent-color:var(--acc)}
@@ -102,8 +102,7 @@ footer{color:var(--ink2);font-size:14px}footer .wrap{padding-block:0 40px}footer
    <div class="ph" id="ph"><div id="load">Loading charge data…</div></div>
    <div class="tools">
     <div class="q"><label class="l" for="q">Search descriptions</label><input id="q" type="search" placeholder="Words in the charge description" autocomplete="off"></div>
-    <div><label class="l" for="src">Assigned by</label><select id="src"><option value="">Any method</option></select></div>
-    <div><label class="l" for="sc">Scope</label><select id="sc"><option value="cat">This category</option><option value="all">All categories</option></select></div>
+        <div><label class="l" for="sc">Scope</label><select id="sc"><option value="cat">This category</option><option value="all">All categories</option></select></div>
     <label class="chk"><input type="checkbox" id="dv"> DV only</label>
    </div>
    <div class="meta"><span id="cnt" aria-live="polite"></span><span class="acts"><button class="btn" id="copy" type="button">Copy rows</button><button class="btn" id="dlv" type="button">Download these rows</button></span></div>
@@ -117,7 +116,6 @@ footer{color:var(--ink2);font-size:14px}footer .wrap{padding-block:0 40px}footer
  <p><b>Source.</b> New Mexico Administrative Office of the Courts (AOC) criminal charge data for magistrate, metropolitan and district courts, extract dated July 2, 2026. Categories as of September 30, 2026; the downloadable files were generated October 6, 2026.</p>
  <p><b>Which charges are counted.</b> Charges on cases filed in 2017 or later. Lower-court cases that were bound over or transferred to district court are excluded, so the same charge isn't counted twice. Counts include charges that don't have a disposition yet.</p>
  <p><b>Matching.</b> Categories are assigned to the normalized description, so every raw spelling that normalizes to the same text shares one category. The normalized form is shown under each description. DV marks descriptions naming a household member or domestic violence.</p>
- <p><b>Assigned by.</b> Reviewed by analyst: hand-labeled. Matched to a reviewed description: carried over from a hand-labeled description it closely matches. Keyword rule: classified by keyword rules for low-volume descriptions. Category rule: rewritten by a category rule (splits, renames, merges), which overrides the labels underneath.</p>
  <p>Prepared by January Advisors.</p>
 </div></footer>
 
@@ -154,8 +152,6 @@ function load(){
   for(const r of rows){let o=m.get(r.c);if(!o)m.set(r.c,o={name:r.c,n:0,k:0,by:{}});o.n+=r.n;o.k++;o.by[r.a]=(o.by[r.a]||0)+r.n}
   cats=[...m.values()].sort((a,b)=>b.n-a.n);
   const dd=$("stats").querySelectorAll("dd");dd[0].textContent=fmt(total);dd[1].textContent=cats.length;dd[2].textContent=fmt(rows.length);
-  const used=new Set(rows.map(r=>r.a));
-  $("src").insertAdjacentHTML("beforeend",SRC.filter(s=>used.has(s[0])).map(s=>`<option>${esc(s[0])}</option>`).join("")+[...used].filter(a=>!srcColor[a]).map(a=>`<option>${esc(a)}</option>`).join(""));
   $("cs").innerHTML=`<option value="">All categories</option>`+cats.map(c=>`<option value="${esc(c.name)}">${esc(c.name)} (${fmt(c.n)})</option>`).join("");
   drawCats();route();
  }).catch(e=>{$("ph").innerHTML=`<div id="load">Couldn't load the charge data (${esc(e.message)}). Reload the page to try again.</div>`})}
@@ -180,18 +176,14 @@ function select(name,push=true){
 
 function header(){
  if(!cur){
-  $("ph").innerHTML=`<h2>All categories</h2><p><b>${fmt(total)}</b> charges across <b>${cats.length}</b> categories and <b>${fmt(rows.length)}</b> descriptions. Choose a category to see what's in it.</p>`+mix(cats.reduce((o,c)=>{for(const k in c.by)o[k]=(o[k]||0)+c.by[k];return o},{}),total);return}
+  $("ph").innerHTML=`<h2>All categories</h2><p><b>${fmt(total)}</b> charges across <b>${cats.length}</b> categories and <b>${fmt(rows.length)}</b> descriptions. Choose a category to see what's in it.</p>`;return}
  const c=cats.find(x=>x.name===cur),rank=cats.indexOf(c)+1;
- $("ph").innerHTML=`<h2>${esc(c.name)}</h2><p><b>${fmt(c.n)}</b> charges, <b>${pct(c.n/total)}</b> of all charges (rank ${rank} of ${cats.length}), from <b>${fmt(c.k)}</b> description${c.k===1?"":"s"}.</p>`+mix(c.by,c.n)}
-
-function mix(by,n){
- const parts=SRC.filter(s=>by[s[0]]);
- return `<div class="mix" role="img" aria-label="Charges by how the category was assigned">${parts.map(s=>`<i style="width:${(by[s[0]]/n*100).toFixed(2)}%;background:${s[1]}"></i>`).join("")}</div><ul class="key">${parts.map(s=>`<li style="--c:${s[1]}">${esc(s[0])} ${pct(by[s[0]]/n)}</li>`).join("")}</ul>`}
+ $("ph").innerHTML=`<h2>${esc(c.name)}</h2><p><b>${fmt(c.n)}</b> charges, <b>${pct(c.n/total)}</b> of all charges (rank ${rank} of ${cats.length}), from <b>${fmt(c.k)}</b> description${c.k===1?"":"s"}.</p>`}
 
 function filtered(){
- const q=$("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean),src=$("src").value,dv=$("dv").checked;
+ const q=$("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean),dv=$("dv").checked;
  const scope=cur&&$("sc").value==="cat"?cur:"";
- let v=rows.filter(r=>(!scope||r.c===scope)&&(!src||r.a===src)&&(!dv||r.v)&&q.every(w=>r.s.includes(w)));
+ let v=rows.filter(r=>(!scope||r.c===scope)&&(!dv||r.v)&&q.every(w=>r.s.includes(w)));
  const k=sortKey,d=sortDir;
  v.sort((a,b)=>k==="n"?d*(a.n-b.n):d*String(a[k]).localeCompare(String(b[k])));
  return v}
@@ -204,8 +196,8 @@ function render(){
  $("cnt").textContent=`${fmt(view.length)} description${view.length===1?"":"s"} · ${fmt(sum)} charges`;
  if(!view.length){$("tw").innerHTML=`<div class="empty">No descriptions match. Try fewer words${cur&&!showCat?", or switch the scope to all categories":""}.</div>`;$("more").hidden=true;return}
  const th=(k,l,cls="")=>`<th class="${cls}"${sortKey===k?` aria-sort="${sortDir<0?"descending":"ascending"}"`:""}><button type="button" data-k="${k}">${l}</button></th>`;
- $("tw").innerHTML=`<div class="scroll"><table class="stack"><thead><tr>${th("d","Description")}${showCat?th("c","Category"):""}${th("n","Charges","n")}<th class="n">${showCat?"Share of all":"Share of category"}</th><th>Assigned by</th></tr></thead><tbody>${
-  view.slice(0,shown).map(r=>`<tr><td class="d">${esc(r.d)}${r.v?`<span class="dv" title="Domestic violence flag">DV</span>`:""}${r.z&&r.z!==r.d.toUpperCase()?`<span class="norm">${esc(r.z)}</span>`:""}</td>${showCat?`<td><button type="button" class="catlink" data-c="${esc(r.c)}">${esc(r.c)}</button></td>`:""}<td class="n">${fmt(r.n)}</td><td class="n">${pct(r.n/base)}</td><td><span class="src" style="--c:${srcColor[r.a]||"var(--rule2)"}">${esc(r.a)}</span></td></tr>`).join("")
+ $("tw").innerHTML=`<div class="scroll"><table class="stack"><thead><tr>${th("d","Description")}${showCat?th("c","Category"):""}${th("n","Charges","n")}<th class="n">${showCat?"Share of all":"Share of category"}</th></tr></thead><tbody>${
+  view.slice(0,shown).map(r=>`<tr><td class="d">${esc(r.d)}${r.v?`<span class="dv" title="Domestic violence flag">DV</span>`:""}${r.z&&r.z!==r.d.toUpperCase()?`<span class="norm">${esc(r.z)}</span>`:""}</td>${showCat?`<td><button type="button" class="catlink" data-c="${esc(r.c)}">${esc(r.c)}</button></td>`:""}<td class="n">${fmt(r.n)}</td><td class="n">${pct(r.n/base)}</td></tr>`).join("")
  }</tbody></table></div>`;
  $("more").hidden=view.length<=shown;$("mb").textContent=`Show ${fmt(Math.min(PAGE,view.length-shown))} more of ${fmt(view.length-shown)}`}
 
@@ -213,18 +205,18 @@ $("cats").addEventListener("click",e=>{const b=e.target.closest("button");if(b)s
 $("cs").addEventListener("change",e=>select(e.target.value));
 $("cf").addEventListener("input",drawCats);
 $("cf").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=$("cats").querySelectorAll("button")[1];if(b)select(b.dataset.c)}});
-for(const id of ["q","src","sc","dv"])$(id).addEventListener("input",()=>{shown=PAGE;render()});
+for(const id of ["q","sc","dv"])$(id).addEventListener("input",()=>{shown=PAGE;render()});
 $("tw").addEventListener("click",e=>{
  const s=e.target.closest("th button");if(s){const k=s.dataset.k;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=k==="n"?-1:1}render();return}
  const c=e.target.closest(".catlink");if(c){$("q").value="";select(c.dataset.c);window.scrollTo({top:0})}});
 $("mb").addEventListener("click",()=>{shown+=PAGE;render()});
 $("copy").addEventListener("click",async()=>{
- const t=["charge_description\tcharge_category\tdomestic_violence_flag\tnormalized_description\tn_charges\tassigned_by",...view.map(r=>[r.d,r.c,r.v?"Y":"N",r.z,r.n,r.a].join("\t"))].join("\n");
+ const t=["charge_description\tcharge_category\tdomestic_violence_flag\tnormalized_description\tn_charges",...view.map(r=>[r.d,r.c,r.v?"Y":"N",r.z,r.n].join("\t"))].join("\n");
  const b=$("copy");try{await navigator.clipboard.writeText(t);b.textContent=`Copied ${fmt(view.length)} rows`}catch{b.textContent="Copy blocked by browser"}
  setTimeout(()=>b.textContent="Copy rows",2200)});
 $("dlv").addEventListener("click",()=>{
  const q=v=>/[",\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v;
- const t=["charge_description,charge_category,domestic_violence_flag,normalized_description,n_charges,assigned_by",...view.map(r=>[r.d,r.c,r.v?"Y":"N",r.z,r.n,r.a].map(q).join(","))].join("\n");
+ const t=["charge_description,charge_category,domestic_violence_flag,normalized_description,n_charges",...view.map(r=>[r.d,r.c,r.v?"Y":"N",r.z,r.n].map(q).join(","))].join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));
  a.download="charge_crosswalk_"+(cur?slug(cur):"all")+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
 window.addEventListener("hashchange",route);
