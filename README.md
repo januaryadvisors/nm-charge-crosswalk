@@ -10,7 +10,7 @@ Prepared by January Advisors.
 
 | File | What it is |
 |---|---|
-| `crosswalk.csv` | One row per charge description: category, domestic-violence flag, normalized description, charge count, share of all charges |
+| `crosswalk.csv` | One row per charge description: exactly as it appears in the court data, with its category, domestic-violence flag, charge count, share of all charges |
 | `crosswalk_by_category.csv` | One row per category: charge count, share, number of descriptions, cumulative share |
 | `prepare_data.py` | Builds the two CSVs from the pew-new-mexico exports, keeping only the lookup columns |
 | `index.html` | The lookup page. Self-contained; it loads `crosswalk.csv` from the same folder |

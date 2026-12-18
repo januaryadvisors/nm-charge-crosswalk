@@ -68,7 +68,7 @@ th[aria-sort] button::after{content:" ↓";color:var(--acc)}th[aria-sort=ascendi
 td{padding:9px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
 tbody tr:hover td{background:var(--panel2)}
 .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.d{font-weight:500}.norm{display:block;color:var(--mute);font-size:12.5px;font-weight:400;margin-top:2px;overflow-wrap:anywhere}
+.d{font-weight:500}
 .dv{display:inline-block;font-size:12px;font-weight:600;color:var(--acc);border:1px solid var(--acc);padding:0 5px;margin-left:6px;vertical-align:1px}
 .catlink{all:unset;cursor:pointer;color:var(--ink2);text-decoration:underline;text-decoration-color:var(--rule2);text-underline-offset:3px}
 .catlink:hover{color:var(--acc)}
@@ -114,7 +114,7 @@ footer{color:var(--ink2);font-size:14px}footer .wrap{padding-block:0 40px}footer
 <footer><div class="wrap">
  <p><b>Source.</b> New Mexico Administrative Office of the Courts (AOC) criminal charge data for magistrate, metropolitan and district courts, extract dated July 2, 2026. Categories as of September 30, 2026; the downloadable files were generated October 6, 2026.</p>
  <p><b>Which charges are counted.</b> Charges on cases filed in 2017 or later. Lower-court cases that were bound over or transferred to district court are excluded, so the same charge isn't counted twice. Counts include charges that don't have a disposition yet.</p>
- <p><b>Matching.</b> Categories are assigned to the normalized description, so every raw spelling that normalizes to the same text shares one category. The normalized form is shown under each description. DV marks descriptions naming a household member or domestic violence.</p>
+ <p><b>Descriptions.</b> Each row is a charge description exactly as it appears in the court data. Some charges appear under more than one spelling (for example, different capitalization or punctuation); each spelling is its own row, and spellings of the same charge always share a category. DV marks descriptions naming a household member or domestic violence.</p>
  <p>Prepared by January Advisors.</p>
 </div></footer>
 
@@ -141,9 +141,9 @@ function parseCSV(t){
 function load(){
  fetch("crosswalk.csv").then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>{
   const [h,...b]=parseCSV(t);const ix=k=>h.indexOf(k);
-  const iD=ix("charge_description"),iC=ix("charge_category"),iV=ix("domestic_violence_flag"),iN=ix("normalized_description"),iK=ix("n_charges");
-  rows=b.map(r=>({d:r[iD],c:r[iC]&&r[iC]!=="NA"?r[iC]:"(No category)",v:r[iV]==="Y",z:r[iN],n:+r[iK]}));
-  rows.forEach(r=>r.s=(r.d+" "+r.z).toLowerCase());
+  const iD=ix("charge_description"),iC=ix("charge_category"),iV=ix("domestic_violence_flag"),iK=ix("n_charges");
+  rows=b.map(r=>({d:r[iD],c:r[iC]&&r[iC]!=="NA"?r[iC]:"(No category)",v:r[iV]==="Y",n:+r[iK]}));
+  rows.forEach(r=>r.s=r.d.toLowerCase());
   total=rows.reduce((s,r)=>s+r.n,0);
   const m=new Map();
   for(const r of rows){let o=m.get(r.c);if(!o)m.set(r.c,o={name:r.c,n:0,k:0});o.n+=r.n;o.k++}
@@ -194,7 +194,7 @@ function render(){
  if(!view.length){$("tw").innerHTML=`<div class="empty">No descriptions match. Try fewer words${cur&&!showCat?", or switch the scope to all categories":""}.</div>`;$("more").hidden=true;return}
  const th=(k,l,cls="")=>`<th class="${cls}"${sortKey===k?` aria-sort="${sortDir<0?"descending":"ascending"}"`:""}><button type="button" data-k="${k}">${l}</button></th>`;
  $("tw").innerHTML=`<div class="scroll"><table class="stack"><thead><tr>${th("d","Description")}${showCat?th("c","Category"):""}${th("n","Charges","n")}<th class="n">${showCat?"Share of all":"Share of category"}</th></tr></thead><tbody>${
-  view.slice(0,shown).map(r=>`<tr><td class="d">${esc(r.d)}${r.v?`<span class="dv" title="Domestic violence flag">DV</span>`:""}${r.z&&r.z!==r.d.toUpperCase()?`<span class="norm">${esc(r.z)}</span>`:""}</td>${showCat?`<td><button type="button" class="catlink" data-c="${esc(r.c)}">${esc(r.c)}</button></td>`:""}<td class="n">${fmt(r.n)}</td><td class="n">${pct(r.n/base)}</td></tr>`).join("")
+  view.slice(0,shown).map(r=>`<tr><td class="d">${esc(r.d)}${r.v?`<span class="dv" title="Domestic violence flag">DV</span>`:""}</td>${showCat?`<td><button type="button" class="catlink" data-c="${esc(r.c)}">${esc(r.c)}</button></td>`:""}<td class="n">${fmt(r.n)}</td><td class="n">${pct(r.n/base)}</td></tr>`).join("")
  }</tbody></table></div>`;
  $("more").hidden=view.length<=shown;$("mb").textContent=`Show ${fmt(Math.min(PAGE,view.length-shown))} more of ${fmt(view.length-shown)}`}
 
@@ -208,12 +208,12 @@ $("tw").addEventListener("click",e=>{
  const c=e.target.closest(".catlink");if(c){$("q").value="";select(c.dataset.c);window.scrollTo({top:0})}});
 $("mb").addEventListener("click",()=>{shown+=PAGE;render()});
 $("copy").addEventListener("click",async()=>{
- const t=["charge_description\tcharge_category\tdomestic_violence_flag\tnormalized_description\tn_charges",...view.map(r=>[r.d,r.c,r.v?"Y":"N",r.z,r.n].join("\t"))].join("\n");
+ const t=["charge_description\tcharge_category\tdomestic_violence_flag\tn_charges",...view.map(r=>[r.d,r.c,r.v?"Y":"N",r.n].join("\t"))].join("\n");
  const b=$("copy");try{await navigator.clipboard.writeText(t);b.textContent=`Copied ${fmt(view.length)} rows`}catch{b.textContent="Copy blocked by browser"}
  setTimeout(()=>b.textContent="Copy rows",2200)});
 $("dlv").addEventListener("click",()=>{
  const q=v=>/[",\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v;
- const t=["charge_description,charge_category,domestic_violence_flag,normalized_description,n_charges",...view.map(r=>[r.d,r.c,r.v?"Y":"N",r.z,r.n].map(q).join(","))].join("\n");
+ const t=["charge_description,charge_category,domestic_violence_flag,n_charges",...view.map(r=>[r.d,r.c,r.v?"Y":"N",r.n].map(q).join(","))].join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));
  a.download="charge_crosswalk_"+(cur?slug(cur):"all")+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
 window.addEventListener("hashchange",route);

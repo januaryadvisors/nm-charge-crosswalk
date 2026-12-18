@@ -14,7 +14,7 @@ KEEP = {
     "charge_crosswalk_by_description.csv": (
         "crosswalk.csv",
         ["charge_description", "charge_category", "domestic_violence_flag",
-         "normalized_description", "n_charges", "pct_of_charges"],
+         "n_charges", "pct_of_charges"],
     ),
     "charge_crosswalk_by_category.csv": (
         "crosswalk_by_category.csv",
