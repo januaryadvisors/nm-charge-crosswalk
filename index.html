@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Mexico Charge Crosswalk</title>
+<meta name="description" content="Searchable lookup of New Mexico state court charge descriptions and the category each one is counted under.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--panel2:light-dark(#f4f2ef,#2a2622);
+ --ink:light-dark(#141210,#ece8e2);--ink2:light-dark(#4a453f,#b9b2a8);--mute:light-dark(#77706a,#8f877d);
+ --rule:light-dark(#d9d4cd,#36312c);--rule2:light-dark(#bfb8af,#4a443d);
+ --acc:light-dark(#c8371e,#ec6a4f);--accsoft:light-dark(#f6dfd9,#3a221c);--bar:light-dark(#141210,#ece8e2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--ink);color:var(--bg)}
+header .wrap{padding-block:34px 26px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px 40px;align-items:end}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
+.lede{margin:12px 0 0;max-width:62ch;opacity:.82}
+.stats{display:flex;flex-wrap:wrap;gap:6px 32px;margin:0}
+.stats div{display:flex;flex-direction:column}
+.stats dt{font-size:13px;opacity:.7;order:2}.stats dd{margin:0;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;order:1}
+.stats dd.red{color:var(--acc)}
+@media(max-width:760px){header .wrap{grid-template-columns:minmax(0,1fr)}}
+main .wrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;padding-block:20px 48px}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}aside{display:none}#catsel{display:block!important}}
+aside{background:var(--panel);border:1px solid var(--rule);align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column}
+aside .top{padding:12px;border-bottom:1px solid var(--rule)}
+#cats{overflow-y:auto;list-style:none;margin:0;padding:0}
+#cats button{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--rule);font-size:14px}
+#cats button:hover{background:var(--panel2)}
+#cats button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+#cats button[aria-current=true]{background:var(--accsoft);box-shadow:inset 3px 0 var(--acc)}
+.cl{display:flex;justify-content:space-between;gap:8px}.cl b{font-weight:500}.cl span{color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+.bar{height:3px;background:var(--rule);margin-top:5px}.bar i{display:block;height:100%;background:var(--bar)}
+button[aria-current=true] .bar i{background:var(--acc)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--panel2);border:1px solid var(--rule2);border-radius:0;padding:9px 10px;min-height:44px;width:100%}
+:is(input,select,button):focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+label.l{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+#catsel{display:none;margin-bottom:12px}
+.panel{background:var(--panel);border:1px solid var(--rule)}
+.ph{padding:20px 20px 16px;border-bottom:1px solid var(--rule)}
+.ph h2{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.1;letter-spacing:-.015em}
+.ph p{margin:6px 0 0;color:var(--ink2)}
+.ph p b{color:var(--ink);font-variant-numeric:tabular-nums}
+.mix{display:flex;height:10px;margin:14px 0 6px;background:var(--rule)}
+.mix i{display:block;height:100%}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink2);margin:0;padding:0;list-style:none}
+.key li::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--c);vertical-align:-1px}
+.tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;padding:14px 20px;border-bottom:1px solid var(--rule);align-items:end}
+@media(max-width:760px){.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools .q{grid-column:1/-1}}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chk input{width:18px;min-height:0;height:18px;accent-color:var(--acc)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 20px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.btn{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--rule2);padding:0 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.dl a{color:var(--bg);border:1px solid currentColor;padding:8px 12px;font-size:14px;text-decoration:none;opacity:.9}.dl a:hover{opacity:1;color:var(--acc)}
+footer a{color:inherit}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:13px;font-weight:500;color:var(--mute);padding:8px 12px;border-bottom:2px solid var(--ink);white-space:nowrap}
+th button{all:unset;cursor:pointer}th button:focus-visible{outline:2px solid var(--acc)}
+th[aria-sort] button::after{content:" ↓";color:var(--acc)}th[aria-sort=ascending] button::after{content:" ↑"}
+td{padding:9px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:hover td{background:var(--panel2)}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.d{font-weight:500}.norm{display:block;color:var(--mute);font-size:12.5px;font-weight:400;margin-top:2px;overflow-wrap:anywhere}
+.dv{display:inline-block;font-size:12px;font-weight:600;color:var(--acc);border:1px solid var(--acc);padding:0 5px;margin-left:6px;vertical-align:1px}
+.src{font-size:13px;color:var(--ink2);white-space:nowrap}.src::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;background:var(--c)}
+.catlink{all:unset;cursor:pointer;color:var(--ink2);text-decoration:underline;text-decoration-color:var(--rule2);text-underline-offset:3px}
+.catlink:hover{color:var(--acc)}
+.more{padding:14px 20px;text-align:center}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+footer{color:var(--ink2);font-size:14px}footer .wrap{padding-block:0 40px}footer p{max-width:80ch;margin:0 0 8px}
+#load{padding:40px 20px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack td.d{padding-inline-start:12px}.stack td.d::before{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent.replace(/[↑↓]/g,'').trim()||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+ <div>
+  <h1>New Mexico charge crosswalk</h1>
+  <p class="lede">Every charge description in the AOC state court data and the category it's counted under. Pick a category to see every description in it, or search across all of them.</p>
+  <div class="dl"><a href="crosswalk.csv" download>Download full crosswalk (CSV)</a><a href="crosswalk_by_category.csv" download>Download category totals (CSV)</a></div>
+ </div>
+ <dl class="stats" id="stats"><div><dt>charges</dt><dd>…</dd></div><div><dt>categories</dt><dd>…</dd></div><div><dt>descriptions</dt><dd>…</dd></div></dl>
+</div></header>
+
+<main><div class="wrap">
+ <aside>
+  <div class="top"><label class="l" for="cf">Find a category</label><input id="cf" type="search" placeholder="e.g. theft, DWI" autocomplete="off"></div>
+  <ul id="cats"></ul>
+ </aside>
+ <section>
+  <div id="catsel"><label class="l" for="cs">Category</label><select id="cs"></select></div>
+  <div class="panel">
+   <div class="ph" id="ph"><div id="load">Loading charge data…</div></div>
+   <div class="tools">
+    <div class="q"><label class="l" for="q">Search descriptions</label><input id="q" type="search" placeholder="Words in the charge description" autocomplete="off"></div>
+    <div><label class="l" for="src">Assigned by</label><select id="src"><option value="">Any method</option></select></div>
+    <div><label class="l" for="sc">Scope</label><select id="sc"><option value="cat">This category</option><option value="all">All categories</option></select></div>
+    <label class="chk"><input type="checkbox" id="dv"> DV only</label>
+   </div>
+   <div class="meta"><span id="cnt" aria-live="polite"></span><span class="acts"><button class="btn" id="copy" type="button">Copy rows</button><button class="btn" id="dlv" type="button">Download these rows</button></span></div>
+   <div id="tw"></div>
+   <div class="more" id="more" hidden><button class="btn" id="mb" type="button">Show more</button></div>
+  </div>
+ </section>
+</div></main>
+
+<footer><div class="wrap">
+ <p><b>Source.</b> New Mexico Administrative Office of the Courts (AOC) criminal charge data for magistrate, metropolitan and district courts, extract dated July 2, 2026. Categories as of September 30, 2026; the downloadable files were generated October 6, 2026.</p>
+ <p><b>Which charges are counted.</b> Charges on cases filed in 2017 or later. Lower-court cases that were bound over or transferred to district court are excluded, so the same charge isn't counted twice. Counts include charges that don't have a disposition yet.</p>
+ <p><b>Matching.</b> Categories are assigned to the normalized description, so every raw spelling that normalizes to the same text shares one category. The normalized form is shown under each description. DV marks descriptions naming a household member or domestic violence.</p>
+ <p><b>Assigned by.</b> Reviewed by analyst: hand-labeled. Matched to a reviewed description: carried over from a hand-labeled description it closely matches. Keyword rule: classified by keyword rules for low-volume descriptions. Category rule: rewritten by a category rule (splits, renames, merges), which overrides the labels underneath.</p>
+ <p>Prepared by January Advisors.</p>
+</div></footer>
+
+<script>
+{
+const SRC=[["Reviewed by analyst","light-dark(#141210,#ece8e2)"],["Matched to a reviewed description","light-dark(#8a837b,#8f877d)"],["Keyword rule","light-dark(#cfc9c1,#4a443d)"],["Category rule","light-dark(#c8371e,#ec6a4f)"]];
+const srcColor=Object.fromEntries(SRC);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n.toLocaleString("en-US");
+const pct=x=>{const p=x*100;return p>=10?p.toFixed(1)+"%":p>=1?p.toFixed(2)+"%":p>=0.01?p.toFixed(2)+"%":"<0.01%"};
+const slug=s=>s.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const PAGE=200;
+let rows=[],cats=[],total=0,cur="",sortKey="n",sortDir=-1,shown=PAGE,view=[];
+
+function parseCSV(t){
+ const out=[];let row=[],f="",q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=""}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f="";if(row.length>1)out.push(row);row=[]}
+  else f+=c}
+ if(f||row.length){row.push(f);out.push(row)}
+ return out}
+
+function load(){
+ fetch("crosswalk.csv").then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>{
+  const [h,...b]=parseCSV(t);const ix=k=>h.indexOf(k);
+  const iD=ix("charge_description"),iC=ix("charge_category"),iV=ix("domestic_violence_flag"),iN=ix("normalized_description"),iK=ix("n_charges"),iA=ix("assigned_by");
+  rows=b.map(r=>({d:r[iD],c:r[iC]&&r[iC]!=="NA"?r[iC]:"(No category)",v:r[iV]==="Y",z:r[iN],n:+r[iK],a:r[iA]}));
+  rows.forEach(r=>r.s=(r.d+" "+r.z).toLowerCase());
+  total=rows.reduce((s,r)=>s+r.n,0);
+  const m=new Map();
+  for(const r of rows){let o=m.get(r.c);if(!o)m.set(r.c,o={name:r.c,n:0,k:0,by:{}});o.n+=r.n;o.k++;o.by[r.a]=(o.by[r.a]||0)+r.n}
+  cats=[...m.values()].sort((a,b)=>b.n-a.n);
+  const dd=$("stats").querySelectorAll("dd");dd[0].textContent=fmt(total);dd[1].textContent=cats.length;dd[2].textContent=fmt(rows.length);
+  const used=new Set(rows.map(r=>r.a));
+  $("src").insertAdjacentHTML("beforeend",SRC.filter(s=>used.has(s[0])).map(s=>`<option>${esc(s[0])}</option>`).join("")+[...used].filter(a=>!srcColor[a]).map(a=>`<option>${esc(a)}</option>`).join(""));
+  $("cs").innerHTML=`<option value="">All categories</option>`+cats.map(c=>`<option value="${esc(c.name)}">${esc(c.name)} (${fmt(c.n)})</option>`).join("");
+  drawCats();route();
+ }).catch(e=>{$("ph").innerHTML=`<div id="load">Couldn't load the charge data (${esc(e.message)}). Reload the page to try again.</div>`})}
+
+function drawCats(){
+ const f=$("cf").value.trim().toLowerCase(),max=cats[0].n;
+ const all={name:"",n:total,k:rows.length};
+ const list=[all,...cats.filter(c=>!f||c.name.toLowerCase().includes(f))];
+ $("cats").innerHTML=list.map(c=>`<li><button type="button" data-c="${esc(c.name)}" aria-current="${c.name===cur}"><span class="cl"><b>${c.name?esc(c.name):"All categories"}</b><span>${fmt(c.n)}</span></span>${c.name?`<span class="bar"><i style="width:${(c.n/max*100).toFixed(2)}%"></i></span>`:""}</button></li>`).join("")}
+
+function route(){
+ const h=decodeURIComponent(location.hash.slice(1));
+ const c=cats.find(c=>slug(c.name)===h);
+ select(c?c.name:"",false)}
+
+function select(name,push=true){
+ cur=name;shown=PAGE;
+ if(push){const h=name?"#"+slug(name):"";if(location.hash!==h)history.replaceState(null,"",h||location.pathname+location.search)}
+ $("cs").value=name;$("sc").value=name?"cat":"all";$("sc").disabled=!name;
+ for(const b of $("cats").querySelectorAll("button"))b.setAttribute("aria-current",b.dataset.c===name);
+ header();render()}
+
+function header(){
+ if(!cur){
+  $("ph").innerHTML=`<h2>All categories</h2><p><b>${fmt(total)}</b> charges across <b>${cats.length}</b> categories and <b>${fmt(rows.length)}</b> descriptions. Choose a category to see what's in it.</p>`+mix(cats.reduce((o,c)=>{for(const k in c.by)o[k]=(o[k]||0)+c.by[k];return o},{}),total);return}
+ const c=cats.find(x=>x.name===cur),rank=cats.indexOf(c)+1;
+ $("ph").innerHTML=`<h2>${esc(c.name)}</h2><p><b>${fmt(c.n)}</b> charges, <b>${pct(c.n/total)}</b> of all charges (rank ${rank} of ${cats.length}), from <b>${fmt(c.k)}</b> description${c.k===1?"":"s"}.</p>`+mix(c.by,c.n)}
+
+function mix(by,n){
+ const parts=SRC.filter(s=>by[s[0]]);
+ return `<div class="mix" role="img" aria-label="Charges by how the category was assigned">${parts.map(s=>`<i style="width:${(by[s[0]]/n*100).toFixed(2)}%;background:${s[1]}"></i>`).join("")}</div><ul class="key">${parts.map(s=>`<li style="--c:${s[1]}">${esc(s[0])} ${pct(by[s[0]]/n)}</li>`).join("")}</ul>`}
+
+function filtered(){
+ const q=$("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean),src=$("src").value,dv=$("dv").checked;
+ const scope=cur&&$("sc").value==="cat"?cur:"";
+ let v=rows.filter(r=>(!scope||r.c===scope)&&(!src||r.a===src)&&(!dv||r.v)&&q.every(w=>r.s.includes(w)));
+ const k=sortKey,d=sortDir;
+ v.sort((a,b)=>k==="n"?d*(a.n-b.n):d*String(a[k]).localeCompare(String(b[k])));
+ return v}
+
+function render(){
+ view=filtered();
+ const showCat=!cur||$("sc").value==="all";
+ const base=cur&&!showCat?cats.find(c=>c.name===cur).n:total;
+ const sum=view.reduce((s,r)=>s+r.n,0);
+ $("cnt").textContent=`${fmt(view.length)} description${view.length===1?"":"s"} · ${fmt(sum)} charges`;
+ if(!view.length){$("tw").innerHTML=`<div class="empty">No descriptions match. Try fewer words${cur&&!showCat?", or switch the scope to all categories":""}.</div>`;$("more").hidden=true;return}
+ const th=(k,l,cls="")=>`<th class="${cls}"${sortKey===k?` aria-sort="${sortDir<0?"descending":"ascending"}"`:""}><button type="button" data-k="${k}">${l}</button></th>`;
+ $("tw").innerHTML=`<div class="scroll"><table class="stack"><thead><tr>${th("d","Description")}${showCat?th("c","Category"):""}${th("n","Charges","n")}<th class="n">${showCat?"Share of all":"Share of category"}</th><th>Assigned by</th></tr></thead><tbody>${
+  view.slice(0,shown).map(r=>`<tr><td class="d">${esc(r.d)}${r.v?`<span class="dv" title="Domestic violence flag">DV</span>`:""}${r.z&&r.z!==r.d.toUpperCase()?`<span class="norm">${esc(r.z)}</span>`:""}</td>${showCat?`<td><button type="button" class="catlink" data-c="${esc(r.c)}">${esc(r.c)}</button></td>`:""}<td class="n">${fmt(r.n)}</td><td class="n">${pct(r.n/base)}</td><td><span class="src" style="--c:${srcColor[r.a]||"var(--rule2)"}">${esc(r.a)}</span></td></tr>`).join("")
+ }</tbody></table></div>`;
+ $("more").hidden=view.length<=shown;$("mb").textContent=`Show ${fmt(Math.min(PAGE,view.length-shown))} more of ${fmt(view.length-shown)}`}
+
+$("cats").addEventListener("click",e=>{const b=e.target.closest("button");if(b)select(b.dataset.c)});
+$("cs").addEventListener("change",e=>select(e.target.value));
+$("cf").addEventListener("input",drawCats);
+$("cf").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=$("cats").querySelectorAll("button")[1];if(b)select(b.dataset.c)}});
+for(const id of ["q","src","sc","dv"])$(id).addEventListener("input",()=>{shown=PAGE;render()});
+$("tw").addEventListener("click",e=>{
+ const s=e.target.closest("th button");if(s){const k=s.dataset.k;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=k==="n"?-1:1}render();return}
+ const c=e.target.closest(".catlink");if(c){$("q").value="";select(c.dataset.c);window.scrollTo({top:0})}});
+$("mb").addEventListener("click",()=>{shown+=PAGE;render()});
+$("copy").addEventListener("click",async()=>{
+ const t=["charge_description\tcharge_category\tdomestic_violence_flag\tnormalized_description\tn_charges\tassigned_by",...view.map(r=>[r.d,r.c,r.v?"Y":"N",r.z,r.n,r.a].join("\t"))].join("\n");
+ const b=$("copy");try{await navigator.clipboard.writeText(t);b.textContent=`Copied ${fmt(view.length)} rows`}catch{b.textContent="Copy blocked by browser"}
+ setTimeout(()=>b.textContent="Copy rows",2200)});
+$("dlv").addEventListener("click",()=>{
+ const q=v=>/[",\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v;
+ const t=["charge_description,charge_category,domestic_violence_flag,normalized_description,n_charges,assigned_by",...view.map(r=>[r.d,r.c,r.v?"Y":"N",r.z,r.n,r.a].map(q).join(","))].join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));
+ a.download="charge_crosswalk_"+(cur?slug(cur):"all")+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+window.addEventListener("hashchange",route);
+load();
+}
+</script>
+</body>
+</html>
